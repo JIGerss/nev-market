@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="team.glhf.nev.mapper.StatisticMapper">
+
+    <select id="getTotalSalesAmount" resultType="java.lang.Double">
+        SELECT COALESCE(SUM(o.price), 0)
+        FROM tb_order o
+        WHERE o.create_time BETWEEN #{query.startTime} AND #{query.endTime}
+          AND (o.status = 'PAID' OR o.status = 'PICKED_UP')
+    </select>
+
+    <select id="getNewUserCount" resultType="java.lang.Integer">
+        SELECT COALESCE(COUNT(id), 0)
+        FROM tb_user
+        WHERE create_time BETWEEN #{query.startTime} AND #{query.endTime}
+    </select>
+
+    <select id="getSalesTop5" resultType="team.glhf.nev.vo.SalesTop5Vo">
+        SELECT v.model                   AS model,
+               COUNT(o.id)               AS amount,
+               COALESCE(SUM(o.price), 0) AS salesAmount
+        FROM tb_order o
+                 LEFT JOIN tb_vehicle v ON o.vehicle_id = v.vehicle_id
+        WHERE o.create_time BETWEEN #{query.startTime} AND #{query.endTime}
+          AND (o.status = 'PAID' OR o.status = 'PICKED_UP')
+        GROUP BY v.id, v.model
+        ORDER BY amount DESC
+        LIMIT 5
+    </select>
+
+    <select id="getBrandSalesRatio" resultType="team.glhf.nev.vo.BrandRatioVo">
+        SELECT v.brand     AS brand,
+               COUNT(o.id) AS amount,
+               0.00        AS ratio
+        FROM tb_order o
+                 LEFT JOIN tb_vehicle v ON o.vehicle_id = v.vehicle_id
+        WHERE o.create_time BETWEEN #{query.startTime} AND #{query.endTime}
+          AND (o.status = 'PAID' OR o.status = 'PICKED_UP')
+        GROUP BY v.brand
+        ORDER BY amount DESC
+    </select>
+
+    <select id="getRangeSalesRatio" resultType="team.glhf.nev.vo.StatisticRangeBo">
+        SELECT v.max_range AS maxRange,
+               COUNT(o.id) AS amount
+        FROM tb_order o
+                 LEFT JOIN tb_vehicle v ON o.vehicle_id = v.vehicle_id
+        WHERE o.create_time BETWEEN #{query.startTime} AND #{query.endTime}
+          AND (o.status = 'PAID' OR o.status = 'PICKED_UP')
+        GROUP BY v.max_range
+        ORDER BY amount DESC
+    </select>
+
+    <select id="getTotalSales" resultType="java.lang.Integer">
+        SELECT COALESCE(COUNT(id), 0)
+        FROM tb_order
+        WHERE create_time BETWEEN #{query.startTime} AND #{query.endTime}
+          AND (status = 'PAID' OR status = 'PICKED_UP')
+    </select>
+
+</mapper>

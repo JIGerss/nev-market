@@ -1,0 +1,44 @@
+server:
+  port: 8080
+
+spring:
+  datasource:
+    driverClassName: com.mysql.cj.jdbc.Driver
+    url:
+    username:
+    password:
+    type: com.alibaba.druid.pool.DruidDataSource
+  data:
+    redis:
+      host:
+      password:
+      port: 16379
+  servlet:
+    multipart:
+      max-file-size: 10MB
+      max-request-size: 100MB
+  jackson:
+    time-zone: UTC
+    date-format: yyyy-MM-dd HH:mm:ss
+    serialization:
+      write-dates-as-timestamps: false
+
+
+mybatis-plus:
+  global-config:
+    banner: false
+    db-config:
+      logic-delete-value: 0
+      logic-not-delete-value: 1
+      logic-delete-field: exist
+#  configuration:
+#    log-impl: org.apache.ibatis.logging.stdout.StdOutImpl
+
+logging:
+  file:
+    name: server.log
+  logback:
+    rollingpolicy:
+      clean-history-on-start: true
+      max-history: 2
+      file-name-pattern: server.%d{yyyy-MM-dd}.%i.log
